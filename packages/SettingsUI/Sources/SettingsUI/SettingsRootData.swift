@@ -133,8 +133,7 @@ private func settingsRootSource<Context: AccountContextProtocol>(peerView:PeerVi
         }
     }
 
-    let effectiveLimit = context.premiumIsBlocked ? normalAccountsLimit : normalAccountsLimit + 1
-    let addAccountTargets: [AccountWithInfo]? = accounts.count < effectiveLimit && !context.isSupport ? accounts : nil
+    let addAccountTargets: [AccountWithInfo]? = !context.isSupport ? accounts : nil
 
     var showsWallet = false
     if #available(macOS 10.15, *) {

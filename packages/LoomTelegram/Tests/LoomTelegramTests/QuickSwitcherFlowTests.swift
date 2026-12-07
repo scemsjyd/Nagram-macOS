@@ -347,7 +347,7 @@ final class QuickSwitcherFlowTests: XCTestCase {
         update(list([peer("1", "Me", account: "100"), peer("2", "Work", account: "200"), peer("3", "Home", account: "300"), addAccount], limit: 3))
         _ = runtime.flush()
         try click("row_addAccount", in: runtime)
-        XCTAssertEqual(calls.actions, ["accountsLimit 3", "done"])
+        XCTAssertEqual(calls.actions, ["addAccount", "done"])
 
         calls.actions = []
         update(list([peer("1", "Me", account: "100"), peer("2", "Work", account: "200", premium: true), peer("3", "Home", account: "300"), addAccount], limit: 3))

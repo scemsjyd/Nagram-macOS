@@ -380,10 +380,8 @@ let telegramLoomLibraries: LoomLibraries = {
     }
     libraries.implementSource("account.canAdd") { _, call, update in
         guard let context = account(call) else { return {} }
-        let disposable = (context.sharedContext.activeAccountsWithInfo |> deliverOnMainQueue).start(next: { info in
-            update(.bool(info.accounts.count < 3))
-        })
-        return { disposable.dispose() }
+        update(.bool(!context.isSupport))
+        return {}
     }
     libraries.implementAsync("account.logoutWarning") { _, call in
         guard let context = account(call) else { call.reply(.null); return }

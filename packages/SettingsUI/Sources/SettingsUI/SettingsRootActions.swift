@@ -221,18 +221,8 @@ extension SettingsRootLoom {
     }
 
     func addAccount(_ accounts: [AccountWithInfo]) {
-        let context = self.context
         let testingEnvironment = NSApp.currentEvent?.modifierFlags.contains(.command) == true
-        let hasPremium = accounts.contains(where: { $0.peer.isPremium })
-        if accounts.count == normalAccountsLimit {
-            if hasPremium {
-                context.sharedContext.beginNewAuth(testingEnvironment: testingEnvironment)
-            } else {
-                AppActions.perform(.settingsShowPremiumLimit, context, .accounts(accounts.count))
-            }
-        } else {
-            context.sharedContext.beginNewAuth(testingEnvironment: testingEnvironment)
-        }
+        context.sharedContext.beginNewAuth(testingEnvironment: testingEnvironment)
     }
 
     func openWallet() {

@@ -240,14 +240,13 @@ enum QuickSwitcherLoomLibrary {
     }
 
     private static func accountEntries(context: any AccountContextProtocol, query: String) -> Signal<[Entry], NoError> {
-        let premiumIsBlocked = context.premiumIsBlocked
+        let canAddAccount = !context.isSupport
         return context.sharedContext.activeAccountsWithInfo |> take(1) |> deliverOn(prepareQueue) |> map { primary, accounts in
             let lowered = query.lowercased()
             let peers = accounts.sorted(by: { lhs, _ in lhs.account.id == primary }).filter {
                 query.isEmpty || $0.peer.displayTitle.lowercased().contains(lowered)
             }
-            let limit = premiumIsBlocked ? normalAccountsLimit : normalAccountsLimit + 1
-            return entries(peers, recentlyUsed: [], displayAsSaved: false, canAddAccount: limit > peers.count)
+            return entries(peers, recentlyUsed: [], displayAsSaved: false, canAddAccount: canAddAccount)
         }
     }
 

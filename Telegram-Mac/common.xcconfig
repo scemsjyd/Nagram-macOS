@@ -8,6 +8,6 @@ GCC_PREPROCESSOR_DEFINITIONS = $(inherited) WEBRTC_MAC=$(WEBRTC_MAC)
 TELEGRAM_APP_ICON = AppIcon
 
 // Nagram API credentials; the values live in the git-ignored Nagram.local.xcconfig.
-NAGRAM_API_ID =
-NAGRAM_API_HASH =
+NAGRAM_API_ID = 
+NAGRAM_API_HASH = 
 #include? "Nagram.local.xcconfig"

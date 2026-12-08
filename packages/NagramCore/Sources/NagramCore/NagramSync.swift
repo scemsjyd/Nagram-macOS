@@ -71,8 +71,16 @@ public enum NagramSync {
         return Int64(id)
     }
 
+    private static func jsonWritingOptions(pretty: Bool) -> JSONSerialization.WritingOptions {
+        var options: JSONSerialization.WritingOptions = pretty ? [.prettyPrinted, .sortedKeys] : [.sortedKeys]
+        if #available(macOS 10.15, *) {
+            options.insert(.withoutEscapingSlashes)
+        }
+        return options
+    }
+
     private static func canonical(_ object: [String: Any]) -> Data {
-        return (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
+        return (try? JSONSerialization.data(withJSONObject: object, options: jsonWritingOptions(pretty: false))) ?? Data()
     }
 
     private static func sha256Hex(_ data: Data) -> String {
@@ -102,7 +110,7 @@ public enum NagramSync {
             "app": String(app.prefix(appLimit)),
             "payload": payload,
         ]
-        return try? JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+        return try? JSONSerialization.data(withJSONObject: root, options: jsonWritingOptions(pretty: true))
     }
 
     public static func decodeEnvelope(_ data: Data) -> Result<NagramSyncEnvelope, NagramSyncEnvelopeError> {

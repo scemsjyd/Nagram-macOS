@@ -4,9 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: GitHub macOS runner image (e.g. macos-15, macos-26, macos-latest)
+        description: GitHub macOS runner image (e.g. macos-26, macos-15, macos-latest)
         type: string
-        default: macos-15
+        default: macos-26
+      archs:
+        description: Target architectures (arm64 for Apple Silicon, or "arm64 x86_64" for Universal)
+        type: string
+        default: arm64
       create_release:
         description: Also publish the built DMG/ZIP as a GitHub Release
         type: boolean
@@ -24,11 +28,12 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     timeout-minutes: 360
     env:
       LANG: en_US.UTF-8
       LC_ALL: en_US.UTF-8
+      ARCHS: ${{ inputs.archs || 'arm64' }}
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
       CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_STRIP: "false"
       ARCHIVE: ${{ github.workspace }}/build/Nagram.xcarchive
@@ -181,13 +186,15 @@ jobs:
             -skipPackagePluginValidation \
             -derivedDataPath build/DerivedData \
             -archivePath "$ARCHIVE" \
+            ARCHS="$ARCHS" \
+            ONLY_ACTIVE_ARCH=NO \
             COMPILER_INDEX_STORE_ENABLE=NO \
             CODE_SIGNING_ALLOWED=NO > build/archive.log 2>&1
           STATUS=$?
           set -e
           if [ "$STATUS" -ne 0 ]; then
-            grep -E -A3 '(^|: )(fatal )?error: |^ld: [^w]|^Undefined symbols|following build commands failed' build/archive.log | head -200 || true
-            tail -40 build/archive.log
+            grep -E -A3 '(^|: )(fatal )?error: |^ld: [^w]|^Undefined symbols|Command .* failed|Segmentation fault|Stack dump|Killed:|following build commands failed' build/archive.log | head -200 || true
+            tail -60 build/archive.log
             df -h "$GITHUB_WORKSPACE"
             exit "$STATUS"
           fi
@@ -198,7 +205,8 @@ jobs:
         id: package
         run: |
           set -euo pipefail
-          NAME="Nagram-${APP_VERSION}-${BUILD_NUMBER}-${GITHUB_SHA::7}"
+          ARCH_TAG="${ARCHS// /-}"
+          NAME="Nagram-${APP_VERSION}-${BUILD_NUMBER}-${ARCH_TAG}-${GITHUB_SHA::7}"
           MIN_OS="$(scripts/nagram/ci-package.sh "$ARCHIVE/Products/Applications/Telegram.app" "$RUNNER_TEMP/dist" "$NAME")"
           (cd "$RUNNER_TEMP/dist" && shasum -a 256 "$NAME.dmg" "$NAME.zip" > "$NAME.sha256.txt")
           ls -lh "$RUNNER_TEMP/dist"

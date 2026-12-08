@@ -637,10 +637,15 @@ struct ChatNeuralCloud {
                     strand.inside += dt
                 }
                 let grip = ChatNeuralCloud.ramp(strand.inside, from: 0.05, to: 0.18)
-                strand.velocity -= offset * (well / pow(distance * distance + soft * soft, 1.5) * (1 - grip) * dt)
-                strand.velocity -= (strand.velocity - drift) * min(1, dt * (0.6 + 20 * depth))
+                let falloff: Float = pow(distance * distance + soft * soft, 1.5)
+                let pullFactor: Float = well / falloff * (1 - grip) * dt
+                strand.velocity -= offset * pullFactor
+                let dragFactor: Float = min(1, dt * (0.6 + 20 * depth))
+                strand.velocity -= (strand.velocity - drift) * dragFactor
                 if grip > 0 {
-                    strand.velocity += ((anchor - strand.position) * (18 * grip) + drift - strand.velocity) * min(1, dt * 24 * grip)
+                    let steerTarget = (anchor - strand.position) * (18 * grip) + drift - strand.velocity
+                    let steerFactor: Float = min(1, dt * 24 * grip)
+                    strand.velocity += steerTarget * steerFactor
                 }
                 strand.position += strand.velocity * dt
                 strand.trail.append(strand.position)

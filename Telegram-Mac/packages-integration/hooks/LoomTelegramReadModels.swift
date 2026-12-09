@@ -478,35 +478,35 @@ func projectPeerInfo(_ view: PeerView) -> Value {
     let presence = view.peerPresences[view.peerId].map(projectRawPresence) ?? .null
     let storyStats = view.storyStats.map(projectStoryStats) ?? .null
 
-    return .record([
-        "peer": peerValue,
-        "bio": bio.map(project) ?? .null,
-        "memberCount": memberCount.map(Value.int) ?? .null,
-        "adminCount": adminCount.map(Value.int) ?? .null,
-        "isVerified": .bool(isVerified),
-        "isPremium": .bool(isPremium),
-        "isScam": .bool(isScam),
-        "isFake": .bool(isFake),
-        "isSupport": .bool(isSupport),
-        "isBot": .bool(isBot),
-        "isForum": .bool(isForum),
-        "isCreator": .bool(isCreator),
-        "isAdmin": .bool(isAdmin),
-        "isContact": .bool(view.peerIsContact),
-        "canViewStats": .bool(canViewStats),
-        "canViewMembers": .bool(canViewMembers),
-        "isMuted": .bool(isMuted),
-        "autoTranslateEnabled": .bool(autoTranslateEnabled),
-        "translationHidden": .bool(translationHidden),
-        "commonGroupCount": commonGroupCount.map(Value.int) ?? .null,
-        "pinnedMessageId": pinnedMessageId,
-        "linkedDiscussionPeerId": linkedDiscussionPeerId,
-        "personalChannelId": personalChannelId,
-        "starGiftsCount": starGiftsCount.map(Value.int) ?? .null,
-        "birthday": birthday,
-        "presence": presence,
-        "storyStats": storyStats,
-    ])
+    var fields: [String: Value] = [:]
+    fields["peer"] = peerValue
+    fields["bio"] = bio.map(project) ?? .null
+    fields["memberCount"] = memberCount.map(Value.int) ?? .null
+    fields["adminCount"] = adminCount.map(Value.int) ?? .null
+    fields["isVerified"] = .bool(isVerified)
+    fields["isPremium"] = .bool(isPremium)
+    fields["isScam"] = .bool(isScam)
+    fields["isFake"] = .bool(isFake)
+    fields["isSupport"] = .bool(isSupport)
+    fields["isBot"] = .bool(isBot)
+    fields["isForum"] = .bool(isForum)
+    fields["isCreator"] = .bool(isCreator)
+    fields["isAdmin"] = .bool(isAdmin)
+    fields["isContact"] = .bool(view.peerIsContact)
+    fields["canViewStats"] = .bool(canViewStats)
+    fields["canViewMembers"] = .bool(canViewMembers)
+    fields["isMuted"] = .bool(isMuted)
+    fields["autoTranslateEnabled"] = .bool(autoTranslateEnabled)
+    fields["translationHidden"] = .bool(translationHidden)
+    fields["commonGroupCount"] = commonGroupCount.map(Value.int) ?? .null
+    fields["pinnedMessageId"] = pinnedMessageId
+    fields["linkedDiscussionPeerId"] = linkedDiscussionPeerId
+    fields["personalChannelId"] = personalChannelId
+    fields["starGiftsCount"] = starGiftsCount.map(Value.int) ?? .null
+    fields["birthday"] = birthday
+    fields["presence"] = presence
+    fields["storyStats"] = storyStats
+    return .record(fields)
 }
 
 func projectChannelMember(_ item: RenderedChannelParticipant) -> Value? {

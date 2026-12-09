@@ -192,27 +192,27 @@ enum PeerMediaGroupMembersLoomLibrary {
             members = nextMembers
             storyControls = storyControls.filter { $0.value.control != nil }
             let card = palette.cardLayout
-            return .record([
-                "rows": .list(records),
-                "editing": .bool(input.editing),
-                "basicGroup": .bool(group is TelegramGroup),
-                "memberCount": memberCount.map { .int(Int($0)) } ?? .null,
-                "membersHidden": membersHidden.map(Value.bool) ?? .null,
-                "isAdmin": .bool((group as? TelegramChannel)?.isAdmin == true),
-                "highlightAdmins": .bool(group?.groupAccess.highlightAdmins == true),
-                "removing": .record(removing.reduce(into: [:]) { $0[String($1.toInt64())] = .bool(true) }),
-                "ownerColor": color(premiumGradient[1]),
-                "adminColor": color(theme.colors.greenUI),
-                "background": color(palette.backgroundColor),
-                "text": color(palette.textColor),
-                "secondary": color(palette.grayTextColor),
-                "border": color(palette.borderColor),
-                "accent": color(palette.accentColor),
-                "maxWidth": card.map { .double(Double($0.maxWidth)) } ?? .null,
-                "horizontalInset": card.map { .double(Double($0.horizontalInset)) } ?? .null,
-                "radius": card.map { .double(Double($0.cornerRadius)) } ?? .null,
-                "plainBackground": .bool(theme.colors.listBackground == theme.colors.background),
-            ])
+            var fields: [String: Value] = [:]
+            fields["rows"] = .list(records)
+            fields["editing"] = .bool(input.editing)
+            fields["basicGroup"] = .bool(group is TelegramGroup)
+            fields["memberCount"] = memberCount.map { .int(Int($0)) } ?? .null
+            fields["membersHidden"] = membersHidden.map(Value.bool) ?? .null
+            fields["isAdmin"] = .bool((group as? TelegramChannel)?.isAdmin == true)
+            fields["highlightAdmins"] = .bool(group?.groupAccess.highlightAdmins == true)
+            fields["removing"] = .record(removing.reduce(into: [:]) { $0[String($1.toInt64())] = .bool(true) })
+            fields["ownerColor"] = color(premiumGradient[1])
+            fields["adminColor"] = color(theme.colors.greenUI)
+            fields["background"] = color(palette.backgroundColor)
+            fields["text"] = color(palette.textColor)
+            fields["secondary"] = color(palette.grayTextColor)
+            fields["border"] = color(palette.borderColor)
+            fields["accent"] = color(palette.accentColor)
+            fields["maxWidth"] = card.map { .double(Double($0.maxWidth)) } ?? .null
+            fields["horizontalInset"] = card.map { .double(Double($0.horizontalInset)) } ?? .null
+            fields["radius"] = card.map { .double(Double($0.cornerRadius)) } ?? .null
+            fields["plainBackground"] = .bool(theme.colors.listBackground == theme.colors.background)
+            return .record(fields)
         }
 
         private static func memberActivity(for peer: Peer, _ activity: PeerInputActivity?) -> ChatActivityPresentation? {

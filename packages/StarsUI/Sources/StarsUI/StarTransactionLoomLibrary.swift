@@ -764,17 +764,24 @@ public enum StarTransactionLoomLibrary {
             case .unavailableGift: purposeKind = "unavailableGift"
             case let .starGift(gift, convertStars, text, _, hidden, saved, converted, fromProfile, upgraded, hash, _, _, _, sender, _, _, _, _, canUpgrade, number, refunded, _, _, upgradeStars):
                 purposeKind = "starGift"
-                giftDetails = .record([
-                    "title": .string(gift.title),
-                    "number": number.map { .int(Int($0)) } ?? .null,
-                    "convertStars": convertStars.map { .int(Int($0)) } ?? .null,
-                    "text": text.map(Value.string) ?? .null,
-                    "hidden": .bool(hidden), "saved": .bool(saved), "converted": .bool(converted),
-                    "fromProfile": .bool(fromProfile), "upgraded": .bool(upgraded), "refunded": .bool(refunded),
-                    "hash": hash.map(Value.string) ?? .null, "hasSender": .bool(sender != nil),
-                    "canUpgrade": .bool(canUpgrade), "upgradeStars": upgradeStars.map { .int(Int($0)) } ?? .null,
-                    "generic": Self.genericGiftValue(gift), "unique": gift.unique.map(Self.uniqueDetails) ?? .null,
-                ])
+                var details: [String: Value] = [:]
+                details["title"] = .string(gift.title)
+                details["number"] = number.map { .int(Int($0)) } ?? .null
+                details["convertStars"] = convertStars.map { .int(Int($0)) } ?? .null
+                details["text"] = text.map(Value.string) ?? .null
+                details["hidden"] = .bool(hidden)
+                details["saved"] = .bool(saved)
+                details["converted"] = .bool(converted)
+                details["fromProfile"] = .bool(fromProfile)
+                details["upgraded"] = .bool(upgraded)
+                details["refunded"] = .bool(refunded)
+                details["hash"] = hash.map(Value.string) ?? .null
+                details["hasSender"] = .bool(sender != nil)
+                details["canUpgrade"] = .bool(canUpgrade)
+                details["upgradeStars"] = upgradeStars.map { .int(Int($0)) } ?? .null
+                details["generic"] = Self.genericGiftValue(gift)
+                details["unique"] = gift.unique.map(Self.uniqueDetails) ?? .null
+                giftDetails = .record(details)
             }
 
             let unique = tx.starGift?.unique

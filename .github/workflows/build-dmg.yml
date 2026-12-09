@@ -7,6 +7,10 @@ on:
         description: GitHub macOS runner image (e.g. macos-26, macos-15, macos-latest)
         type: string
         default: macos-26
+      xcode:
+        description: Optional Xcode version (e.g. 26.5), leave empty for latest installed
+        type: string
+        default: ""
       archs:
         description: Target architectures (arm64 for Apple Silicon, or "arm64 x86_64" for Universal)
         type: string
@@ -52,20 +56,28 @@ jobs:
 
       - name: Select latest Xcode
         id: xcode
+        env:
+          REQUESTED_XCODE: ${{ inputs.xcode }}
         run: |
           set -euo pipefail
+          ls -d /Applications/Xcode*.app || true
           BEST_APP=""
           BEST_VER=""
-          for app in /Applications/Xcode*.app; do
-            [ -d "$app/Contents/Developer" ] || continue
-            [ -L "$app" ] && continue
-            VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" 2>/dev/null || true)"
-            [ -n "$VER" ] || continue
-            if [ -z "$BEST_VER" ] || [ "$(printf '%s\n%s\n' "$BEST_VER" "$VER" | sort -V | tail -n 1)" = "$VER" ]; then
-              BEST_VER="$VER"
-              BEST_APP="$app"
-            fi
-          done
+          if [ -n "$REQUESTED_XCODE" ] && [ -d "/Applications/Xcode_${REQUESTED_XCODE}.app/Contents/Developer" ]; then
+            BEST_APP="/Applications/Xcode_${REQUESTED_XCODE}.app"
+            BEST_VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$BEST_APP/Contents/Info.plist")"
+          else
+            for app in /Applications/Xcode*.app; do
+              [ -d "$app/Contents/Developer" ] || continue
+              [ -L "$app" ] && continue
+              VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist" 2>/dev/null || true)"
+              [ -n "$VER" ] || continue
+              if [ -z "$BEST_VER" ] || [ "$(printf '%s\n%s\n' "$BEST_VER" "$VER" | sort -V | tail -n 1)" = "$VER" ]; then
+                BEST_VER="$VER"
+                BEST_APP="$app"
+              fi
+            done
+          fi
           if [ -z "$BEST_APP" ]; then
             echo "::error::No full Xcode installation found in /Applications."
             exit 1
@@ -193,7 +205,8 @@ jobs:
           STATUS=$?
           set -e
           if [ "$STATUS" -ne 0 ]; then
-            grep -E -A3 '(^|: )(fatal )?error: |^ld: [^w]|^Undefined symbols|Command .* failed|Segmentation fault|Stack dump|Killed:|following build commands failed' build/archive.log | head -200 || true
+            grep -E -A3 '(^|: )(fatal )?error: |^ld: [^w]|^Undefined symbols|Command .* failed|Segmentation fault|Killed:|following build commands failed' build/archive.log | head -200 || true
+            grep -E -A15 'Stack dump:' build/archive.log | head -80 || true
             tail -60 build/archive.log
             df -h "$GITHUB_WORKSPACE"
             exit "$STATUS"

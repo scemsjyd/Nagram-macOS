@@ -190,6 +190,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
+          : > build/archive.log
+          (
+            START=$(date +%s)
+            while sleep 60; do
+              ELAPSED=$(( ($(date +%s) - START) / 60 ))
+              LAST="$(grep -E '^(CompileSwift|SwiftCompile|Ld|CompileC|PhaseScriptExecution|GenerateDSYMFile)\b' build/archive.log | tail -n 1 | cut -c1-140 || true)"
+              echo "[archive ${ELAPSED}m] ${LAST:-working...}"
+            done
+          ) &
+          HEARTBEAT_PID=$!
+          trap 'kill "$HEARTBEAT_PID" 2>/dev/null || true' EXIT
           set +e
           xcodebuild archive \
             -workspace Telegram-Mac.xcworkspace \
@@ -204,6 +215,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO > build/archive.log 2>&1
           STATUS=$?
           set -e
+          kill "$HEARTBEAT_PID" 2>/dev/null || true
+          trap - EXIT
           if [ "$STATUS" -ne 0 ]; then
             grep -E -A3 '(^|: )(fatal )?error: |^ld: [^w]|^Undefined symbols|Command .* failed|Segmentation fault|Killed:|following build commands failed' build/archive.log | head -200 || true
             grep -E -A15 'Stack dump:' build/archive.log | head -80 || true

@@ -1003,44 +1003,44 @@ private final class PassportSession {
 
         let canDelete = details != nil || relativeValue != nil
 
-        return .record([
-            "ready": .bool(true),
-            "mrzVersion": .int(active.mrzVersion),
-            "hasPrimary": .bool(active.primary != nil),
-            "hasRelative": .bool(active.relative != nil),
-            "hasBackside": .bool(active.relative?.hasBacksideDocument ?? false),
-            "hasSelfie": .bool(active.relative?.hasSelfie ?? false),
-            "hasTranslation": .bool(active.relative?.hasTranslation ?? false),
-            "documentKind": .string(active.relative.map { PassportLoomLibrary.fieldKind($0.valueKey) } ?? ""),
-            "showNativeName": .bool(showNativeName),
-            "nativeLanguage": language.map(Value.string) ?? .null,
-            "canDelete": .bool(canDelete),
-            "hasSavedDocument": .bool(relativeValue != nil),
-            "firstName": .string(draft.firstName),
-            "middleName": .string(draft.middleName),
-            "lastName": .string(draft.lastName),
-            "firstNameNative": .string(draft.firstNameNative),
-            "middleNameNative": .string(draft.middleNameNative),
-            "lastNameNative": .string(draft.lastNameNative),
-            "gender": .string(draft.gender),
-            "birthDay": .string(draft.birthDay),
-            "birthMonth": .string(draft.birthMonth),
-            "birthYear": .string(draft.birthYear),
-            "citizenship": .string(draft.citizenship),
-            "citizenshipName": .string(draft.citizenship.isEmpty ? "" : passportCountryName(for: draft.citizenship, countries: countries)),
-            "residence": .string(effectiveResidence),
-            "residenceName": .string(effectiveResidence.isEmpty ? "" : passportCountryName(for: effectiveResidence, countries: countries)),
-            "identifier": .string(draft.identifier),
-            "expiryDay": .string(draft.expiryDay),
-            "expiryMonth": .string(draft.expiryMonth),
-            "expiryYear": .string(draft.expiryYear),
-            "errors": .record(mergedErrors),
-            "frontDoc": frontDoc ?? .null,
-            "backDoc": backDoc ?? .null,
-            "selfieDoc": selfieDoc ?? .null,
-            "translations": .list(transRecords),
-            "canAddTranslation": .bool(transDocs.count < passportScansLimit),
-        ])
+        var fields: [String: Value] = [:]
+        fields["ready"] = .bool(true)
+        fields["mrzVersion"] = .int(active.mrzVersion)
+        fields["hasPrimary"] = .bool(active.primary != nil)
+        fields["hasRelative"] = .bool(active.relative != nil)
+        fields["hasBackside"] = .bool(active.relative?.hasBacksideDocument ?? false)
+        fields["hasSelfie"] = .bool(active.relative?.hasSelfie ?? false)
+        fields["hasTranslation"] = .bool(active.relative?.hasTranslation ?? false)
+        fields["documentKind"] = .string(active.relative.map { PassportLoomLibrary.fieldKind($0.valueKey) } ?? "")
+        fields["showNativeName"] = .bool(showNativeName)
+        fields["nativeLanguage"] = language.map(Value.string) ?? .null
+        fields["canDelete"] = .bool(canDelete)
+        fields["hasSavedDocument"] = .bool(relativeValue != nil)
+        fields["firstName"] = .string(draft.firstName)
+        fields["middleName"] = .string(draft.middleName)
+        fields["lastName"] = .string(draft.lastName)
+        fields["firstNameNative"] = .string(draft.firstNameNative)
+        fields["middleNameNative"] = .string(draft.middleNameNative)
+        fields["lastNameNative"] = .string(draft.lastNameNative)
+        fields["gender"] = .string(draft.gender)
+        fields["birthDay"] = .string(draft.birthDay)
+        fields["birthMonth"] = .string(draft.birthMonth)
+        fields["birthYear"] = .string(draft.birthYear)
+        fields["citizenship"] = .string(draft.citizenship)
+        fields["citizenshipName"] = .string(draft.citizenship.isEmpty ? "" : passportCountryName(for: draft.citizenship, countries: countries))
+        fields["residence"] = .string(effectiveResidence)
+        fields["residenceName"] = .string(effectiveResidence.isEmpty ? "" : passportCountryName(for: effectiveResidence, countries: countries))
+        fields["identifier"] = .string(draft.identifier)
+        fields["expiryDay"] = .string(draft.expiryDay)
+        fields["expiryMonth"] = .string(draft.expiryMonth)
+        fields["expiryYear"] = .string(draft.expiryYear)
+        fields["errors"] = .record(mergedErrors)
+        fields["frontDoc"] = frontDoc ?? .null
+        fields["backDoc"] = backDoc ?? .null
+        fields["selfieDoc"] = selfieDoc ?? .null
+        fields["translations"] = .list(transRecords)
+        fields["canAddTranslation"] = .bool(transDocs.count < passportScansLimit)
+        return .record(fields)
     }
 
     func verifyPassword(_ password: String, completion: @escaping (String) -> Void) {

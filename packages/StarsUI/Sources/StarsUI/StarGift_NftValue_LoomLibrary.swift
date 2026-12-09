@@ -97,27 +97,27 @@ enum StarGiftNftValueLoomLibrary {
             .int(Int(amount))
         }
 
-        return .record([
-            "ready": .bool(true),
-            "title": .string(uniqueGift.title),
-            "number": .int(Int(uniqueGift.number)),
-            "valueIsAverage": .bool(valueInfo.valueIsAverage),
-            "isLastSaleOnFragment": .bool(valueInfo.isLastSaleOnFragment),
-            "value": amount(valueInfo.value),
-            "currency": .string(valueInfo.currency),
-            "initialSaleDate": .string(stringForFullDate(timestamp: valueInfo.initialSaleDate)),
-            "initialSaleStars": amount(valueInfo.initialSaleStars),
-            "initialSalePrice": amount(valueInfo.initialSalePrice),
-            "lastSaleDate": valueInfo.lastSaleDate.map { .string(stringForFullDate(timestamp: $0)) } ?? .null,
-            "lastSalePrice": valueInfo.lastSalePrice.map(amount) ?? .null,
-            "averagePrice": valueInfo.averagePrice.map(amount) ?? .null,
-            "floorPrice": valueInfo.floorPrice.map(amount) ?? .null,
-            "listedCount": valueInfo.listedCount.map { .int(Int($0)) } ?? .null,
-            "fragmentListedCount": StarsHooks.shared.restrictGiftResaleToStars ? .null : valueInfo.fragmentListedCount.map { .int(Int($0)) } ?? .null,
-            "fragmentListedUrl": StarsHooks.shared.restrictGiftResaleToStars ? .null : valueInfo.fragmentListedUrl.map(Value.string) ?? .null,
-            "baseSticker": .string(LoomStickerFiles.name(gift.file)),
-            "modelSticker": uniqueGift.file.map { .string(LoomStickerFiles.name($0)) } ?? .null,
-        ])
+        var fields: [String: Value] = [:]
+        fields["ready"] = .bool(true)
+        fields["title"] = .string(uniqueGift.title)
+        fields["number"] = .int(Int(uniqueGift.number))
+        fields["valueIsAverage"] = .bool(valueInfo.valueIsAverage)
+        fields["isLastSaleOnFragment"] = .bool(valueInfo.isLastSaleOnFragment)
+        fields["value"] = amount(valueInfo.value)
+        fields["currency"] = .string(valueInfo.currency)
+        fields["initialSaleDate"] = .string(stringForFullDate(timestamp: valueInfo.initialSaleDate))
+        fields["initialSaleStars"] = amount(valueInfo.initialSaleStars)
+        fields["initialSalePrice"] = amount(valueInfo.initialSalePrice)
+        fields["lastSaleDate"] = valueInfo.lastSaleDate.map { .string(stringForFullDate(timestamp: $0)) } ?? .null
+        fields["lastSalePrice"] = valueInfo.lastSalePrice.map(amount) ?? .null
+        fields["averagePrice"] = valueInfo.averagePrice.map(amount) ?? .null
+        fields["floorPrice"] = valueInfo.floorPrice.map(amount) ?? .null
+        fields["listedCount"] = valueInfo.listedCount.map { .int(Int($0)) } ?? .null
+        fields["fragmentListedCount"] = StarsHooks.shared.restrictGiftResaleToStars ? .null : valueInfo.fragmentListedCount.map { .int(Int($0)) } ?? .null
+        fields["fragmentListedUrl"] = StarsHooks.shared.restrictGiftResaleToStars ? .null : valueInfo.fragmentListedUrl.map(Value.string) ?? .null
+        fields["baseSticker"] = .string(LoomStickerFiles.name(gift.file))
+        fields["modelSticker"] = uniqueGift.file.map { .string(LoomStickerFiles.name($0)) } ?? .null
+        return .record(fields)
     }
 
     private static func listingSpans(text: String, url: String, sticker: String) -> Value {

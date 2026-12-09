@@ -320,28 +320,28 @@ private final class PrivacySecurityStore {
         #else
         let appStore = false
         #endif
-        return .record([
-            "loaded": .bool(loaded),
-            "twoStepSet": twoStepSet,
-            "appStore": .bool(appStore),
-            "passkeyOptions": passkeyOptions,
-            "passkeyCount": passkeys.map { .int($0.count) } ?? .null,
-            "passcode": .bool(hasPasscode),
-            "blocked": blocked.map(Value.int) ?? .null,
-            "globalTimeout": timeouts.global.map { .int(Int($0)) } ?? .null,
-            "accountTimeout": timeouts.account.map { .int(Int($0)) } ?? .null,
-            "emailPattern": loginEmail.map(Value.string) ?? .null,
-            "phonePrefix": (context.myPeer as? TelegramUser)?.phone?.first.map { .string(String($0)) } ?? .null,
-            "languageCode": .string(appAppearance.languageCode),
-            "debug": .bool(context.debug),
-            "privacy": privacy.map(privacyRecord) ?? .null,
-            "canAdjustSensitiveContent": content.map { .bool($0.canAdjustSensitiveContent) } ?? .null,
-            "sensitiveContentEnabled": content.map { .bool($0.sensitiveContentEnabled) } ?? .null,
-            "sensitiveOverride": sensitiveOn.map(Value.bool) ?? .null,
-            "suggestions": .bool(recentPeersEnabled),
-            "webSessions": .bool(webSessions),
-            "secretPreview": secretPreview.map(Value.bool) ?? .null,
-        ])
+        var fields: [String: Value] = [:]
+        fields["loaded"] = .bool(loaded)
+        fields["twoStepSet"] = twoStepSet
+        fields["appStore"] = .bool(appStore)
+        fields["passkeyOptions"] = passkeyOptions
+        fields["passkeyCount"] = passkeys.map { .int($0.count) } ?? .null
+        fields["passcode"] = .bool(hasPasscode)
+        fields["blocked"] = blocked.map(Value.int) ?? .null
+        fields["globalTimeout"] = timeouts.global.map { .int(Int($0)) } ?? .null
+        fields["accountTimeout"] = timeouts.account.map { .int(Int($0)) } ?? .null
+        fields["emailPattern"] = loginEmail.map(Value.string) ?? .null
+        fields["phonePrefix"] = (context.myPeer as? TelegramUser)?.phone?.first.map { .string(String($0)) } ?? .null
+        fields["languageCode"] = .string(appAppearance.languageCode)
+        fields["debug"] = .bool(context.debug)
+        fields["privacy"] = privacy.map(privacyRecord) ?? .null
+        fields["canAdjustSensitiveContent"] = content.map { .bool($0.canAdjustSensitiveContent) } ?? .null
+        fields["sensitiveContentEnabled"] = content.map { .bool($0.sensitiveContentEnabled) } ?? .null
+        fields["sensitiveOverride"] = sensitiveOn.map(Value.bool) ?? .null
+        fields["suggestions"] = .bool(recentPeersEnabled)
+        fields["webSessions"] = .bool(webSessions)
+        fields["secretPreview"] = secretPreview.map(Value.bool) ?? .null
+        return .record(fields)
     }
 
     private static func privacyRecord(_ privacy: AccountPrivacySettings) -> Value {

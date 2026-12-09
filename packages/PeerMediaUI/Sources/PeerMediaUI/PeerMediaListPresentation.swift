@@ -137,42 +137,42 @@ final class PeerMediaListPresentation {
             }
         }
 
-        let value: Value = .record([
-            "ready": .bool(ready),
-            "loading": .bool(loading),
-            "mode": .string(provider),
-            "reset": .int(scrollReset),
-            "rows": .list(rows),
-            "selecting": .bool(interface.presentation.isSelecting),
-            "background": color(profile?.backgroundColor ?? colors.background),
-            "emptyBackground": color(profile == nil ? colors.listBackground : .clear),
-            "dateBackground": color(profile == nil ? colors.listBackground.withAlphaComponent(0.8) : .clear),
-            "text": color(profile?.textColor ?? colors.text),
-            "secondary": color(profile?.grayTextColor ?? colors.grayText),
-            "section": color(profile?.grayTextColor ?? colors.listGrayText),
-            "link": color(profile?.grayTextColor ?? colors.link),
-            "fileFinderLink": color(colors.link),
-            "fileCaptionTop": .double(Double(38 - TextSystem.singleLineHeight(for: theme.fonts.normal(12.5)))),
-            "border": color(profile?.borderColor ?? colors.border),
-            "accent": color(profile?.accentColor ?? colors.accent),
-            "voiceBackground": color(profile?.accentColor ?? colors.fileActivityBackground),
-            "voiceInk": color(voiceInk),
-            "instantBackground": color(.blackTransparent),
-            "hairline": .double(Double(CGFloat.borderSize)),
-            "emptyText": .string(text),
-            "emptyIcon": .string(store("empty", profile.map { icon.highlight(color: $0.grayTextColor) } ?? icon)),
-            "emptyWidth": .double(Double(icon.backingSize.width)),
-            "emptyHeight": .double(Double(icon.backingSize.height)),
-            "searchIcon": .string(store("search", profile.map { searching.highlight(color: $0.grayTextColor) } ?? searching)),
-            "searchWidth": .double(Double(searching.backingSize.width)),
-            "searchHeight": .double(Double(searching.backingSize.height)),
-            "selectedImage": .string(store("selected", profile?.selectedImage ?? theme.icons.chatToggleSelected)),
-            "unselectedImage": .string(store("unselected", profile?.unselectedImage ?? theme.icons.chatToggleUnselected)),
-            "fileDownload": .string(store("download", profile.map { theme.icons.peerMediaDownloadFileStart.highlight(color: $0.accentColor) } ?? theme.icons.peerMediaDownloadFileStart)),
-            "filePause": .string(store("downloadPause", profile.map { theme.icons.peerMediaDownloadFilePause.highlight(color: $0.accentColor) } ?? theme.icons.peerMediaDownloadFilePause)),
-            "voicePause": .string(store("voicePause", profile.map { _ in theme.icons.chatMusicPause.highlight(color: voiceInk) } ?? theme.icons.chatMusicPause)),
-            "instantIcon": .string(store("instant", profile.map { theme.icons.chatInstantView.highlight(color: $0.grayTextColor) } ?? theme.icons.chatInstantView)),
-        ])
+        var fields: [String: Value] = [:]
+        fields["ready"] = .bool(ready)
+        fields["loading"] = .bool(loading)
+        fields["mode"] = .string(provider)
+        fields["reset"] = .int(scrollReset)
+        fields["rows"] = .list(rows)
+        fields["selecting"] = .bool(interface.presentation.isSelecting)
+        fields["background"] = color(profile?.backgroundColor ?? colors.background)
+        fields["emptyBackground"] = color(profile == nil ? colors.listBackground : .clear)
+        fields["dateBackground"] = color(profile == nil ? colors.listBackground.withAlphaComponent(0.8) : .clear)
+        fields["text"] = color(profile?.textColor ?? colors.text)
+        fields["secondary"] = color(profile?.grayTextColor ?? colors.grayText)
+        fields["section"] = color(profile?.grayTextColor ?? colors.listGrayText)
+        fields["link"] = color(profile?.grayTextColor ?? colors.link)
+        fields["fileFinderLink"] = color(colors.link)
+        fields["fileCaptionTop"] = .double(Double(38 - TextSystem.singleLineHeight(for: theme.fonts.normal(12.5))))
+        fields["border"] = color(profile?.borderColor ?? colors.border)
+        fields["accent"] = color(profile?.accentColor ?? colors.accent)
+        fields["voiceBackground"] = color(profile?.accentColor ?? colors.fileActivityBackground)
+        fields["voiceInk"] = color(voiceInk)
+        fields["instantBackground"] = color(.blackTransparent)
+        fields["hairline"] = .double(Double(CGFloat.borderSize))
+        fields["emptyText"] = .string(text)
+        fields["emptyIcon"] = .string(store("empty", profile.map { icon.highlight(color: $0.grayTextColor) } ?? icon))
+        fields["emptyWidth"] = .double(Double(icon.backingSize.width))
+        fields["emptyHeight"] = .double(Double(icon.backingSize.height))
+        fields["searchIcon"] = .string(store("search", profile.map { searching.highlight(color: $0.grayTextColor) } ?? searching))
+        fields["searchWidth"] = .double(Double(searching.backingSize.width))
+        fields["searchHeight"] = .double(Double(searching.backingSize.height))
+        fields["selectedImage"] = .string(store("selected", profile?.selectedImage ?? theme.icons.chatToggleSelected))
+        fields["unselectedImage"] = .string(store("unselected", profile?.unselectedImage ?? theme.icons.chatToggleUnselected))
+        fields["fileDownload"] = .string(store("download", profile.map { theme.icons.peerMediaDownloadFileStart.highlight(color: $0.accentColor) } ?? theme.icons.peerMediaDownloadFileStart))
+        fields["filePause"] = .string(store("downloadPause", profile.map { theme.icons.peerMediaDownloadFilePause.highlight(color: $0.accentColor) } ?? theme.icons.peerMediaDownloadFilePause))
+        fields["voicePause"] = .string(store("voicePause", profile.map { _ in theme.icons.chatMusicPause.highlight(color: voiceInk) } ?? theme.icons.chatMusicPause))
+        fields["instantIcon"] = .string(store("instant", profile.map { theme.icons.chatInstantView.highlight(color: $0.grayTextColor) } ?? theme.icons.chatInstantView))
+        let value: Value = .record(fields)
         rowCache = nextCache
         let keys = Set(artwork.keys)
         images.remove(Array(priorArtwork.subtracting(keys)))
